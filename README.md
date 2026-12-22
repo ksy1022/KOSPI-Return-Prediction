@@ -51,26 +51,7 @@ H2 데이터 구축과 피처 연구를 주요 영역으로 수행했으며, 팀
 
 기준월 말까지의 이용 가능 정보를 기준으로 피처를 생성하고 다음 달 수정 월수익률을 목표값으로 연결했습니다. 월별 적격 종목 수는 상장 이력과 데이터 가용성에 따라 달라집니다.
 
-```mermaid
-flowchart TD
-    A["시장 데이터 · 재무 공시 · 통화정책 · EPU"]
-    A --> B["공통 데이터 전처리 · 시점 결합 · 적격성 검증"]
-    B --> C["기본 피처 24개"]
-    B --> H1["H1 규모 · 가치 · 모멘텀"]
-    B --> H2["H2 통화정책 · 부채 특성"]
-    B --> H3["H3 EWMA 변동성"]
-    B --> H4["H4 경제정책 불확실성 · 모멘텀"]
-    H1 --> V["가설 검정 · 변수 조합별 성능 비교"]
-    H2 --> V
-    H3 --> V
-    H4 --> V
-    C --> V
-    V --> W["Expanding Window · 회귀 및 순위 모델 비교"]
-    W --> X["최종 피처: 기본 + H1 + H3 + H4"]
-    W --> Y["H2 확장 및 조건부 결합 연구"]
-    X --> Z["XGBoost Pairwise Ranking"]
-    Z --> T["2022~2025 자체 테스트 · 재현성 검증"]
-```
+![금융 데이터 수집부터 H1~H4 가설 검정, 모델 선정, 자체 테스트 및 재현성 검증까지의 전체 연구 파이프라인](docs/figures/research_pipeline.png)
 
 ## 4. 연구 가설 및 피처 설계
 
@@ -142,6 +123,8 @@ OLS, Ridge, LightGBM, XGBoost, MLP, CatBoost, EBM 등 후보를 비교하고 기
 
 가설 피처를 포함한 모델과 비교 기준 모델의 개발 검증 월별 IC 차이를 분석했습니다.
 
+![H1~H4 가설 피처별 추가 예측력과 Holm 보정 p-value](docs/figures/hypothesis_contribution.png)
+
 | 가설 | 비교 조건 | 평균 Rank IC 변화 | Holm 보정 p-value | 최종 입력 |
 | :--- | :--- | ---: | ---: | :---: |
 | H1 | Base+H1 vs Base | **+0.00728** | 0.0053 | 포함 |
@@ -154,6 +137,10 @@ OLS, Ridge, LightGBM, XGBoost, MLP, CatBoost, EBM 등 후보를 비교하고 기
 원 금융 가설 검정에서 H2의 상호작용 계수는 +0.004(Holm p=0.45), H4는 −0.015(Holm p=0.19)였습니다. 예상 방향과는 일치했지만 두 상호작용 가설 모두 통계적으로 유의한 결과를 확인하지 못했습니다.
 
 ### 6.2 피처 구성별 모델 성능
+
+![피처 구성별 개발 검증과 자체 테스트 평균 Rank IC 비교](docs/figures/feature_set_performance.png)
+
+시각화는 재현 실행의 `outputs/final/run_summary.json`에 기록된 원래 수치를 기준으로 작성했습니다.
 
 | 입력 구성 | 개발 검증 Rank IC | 자체 테스트 Rank IC |
 | :--- | ---: | ---: |

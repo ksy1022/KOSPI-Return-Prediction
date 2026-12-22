@@ -29,20 +29,26 @@ credentials/
 *.pem
 *.key
 
-# 원자료·중간자료·특징표: 폴더 표시 파일만 허용
+# 원자료·중간자료·특징표: 폴더 표시 파일과 안내 문서만 허용
 /data/**/*
 !/data/**/
 !/data/**/.gitkeep
+!/data/README.md
 
 # 학습 모형·입력 변환기: src/models/의 Python 코드는 포함
 /models/**/*
 !/models/**/
 !/models/**/.gitkeep
+!/models/README.md
 
 # 예측·평가·실행 기록: 폴더 표시 파일만 허용
 /outputs/**/*
 !/outputs/**/
 !/outputs/**/.gitkeep
+!/outputs/README.md
+
+# 검증한 Release ZIP 다운로드 캐시
+/.release-cache/
 
 # 실행 이력·데이터 관측은 폴더 표시 파일까지 모두 제외
 /outputs/run_id/

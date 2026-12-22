@@ -8,6 +8,7 @@ exclude:                       # 목록에서 뺀다: 백업, 예전 처리 결�
   - data/processed/_h2_backups/**
   - data/processed/opendart/**
   - '**/.gitkeep'
+  - data/README.md              # 저장소 안내 문서: 실제 연구 자료가 아님
 
 groups:
 - match: [data/raw/*__*.csv]

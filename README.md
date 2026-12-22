@@ -51,6 +51,8 @@ H2 데이터 구축과 피처 연구를 주요 영역으로 수행했으며, 팀
 
 기준월 말까지의 이용 가능 정보를 기준으로 피처를 생성하고 다음 달 수정 월수익률을 목표값으로 연결했습니다. 월별 적격 종목 수는 상장 이력과 데이터 가용성에 따라 달라집니다.
 
+디렉터리별 자료 안내: [데이터](data/README.md) · [학습 모델](models/README.md) · [실험 산출물](outputs/README.md)
+
 ![금융 데이터 수집부터 H1~H4 가설 검정, 모델 선정, 자체 테스트 및 재현성 검증까지의 전체 연구 파이프라인](docs/figures/research_pipeline.png)
 
 ## 4. 연구 가설 및 피처 설계
@@ -200,6 +202,24 @@ cd KOSPI-Return-Prediction
 
 ### 2) Release 자료 다운로드
 
+**자동 다운로드 및 배치 (Python 3.12, 추가 라이브러리 설치 불필요)**
+
+```powershell
+py -3.12 -X utf8 scripts/download_release.py
+```
+
+스크립트는 v1.0.0의 ZIP 3개를 `.release-cache/v1.0.0/`에 저장하고, 제출본을 압축했을 때 기록한 고정 SHA-256과 대조한 뒤 프로젝트 루트에 배치합니다. 이미 있는 ZIP은 검증 후 재사용하며, 기존 파일의 내용이 다르면 덮어쓰지 않고 중단합니다. 기존 Git 추적 명세·H4 요약 파일의 줄바꿈 또는 BOM만 다른 경우에는 기존 파일을 유지합니다.
+
+기존에 압축 파일을 다운로드했다면 그 폴더를 지정하여 다시 받지 않아도 됩니다.
+
+```powershell
+py -3.12 -X utf8 scripts/download_release.py --cache-dir "C:\path\to\KOSPI-Release-v1.0"
+# ZIP 무결성만 검사 (프로젝트 파일을 배치하지 않음)
+py -3.12 -X utf8 scripts/download_release.py --verify-only
+```
+
+**수동 다운로드 대안**
+
 | 패키지 | 자료 |
 | :--- | :--- |
 | [data.zip](https://github.com/ksy1022/KOSPI-Return-Prediction/releases/download/v1.0.0/data.zip) | 원천 데이터, 전처리·최종 피처 및 데이터 명세 |
@@ -207,7 +227,9 @@ cd KOSPI-Return-Prediction
 | [outputs.zip](https://github.com/ksy1022/KOSPI-Return-Prediction/releases/download/v1.0.0/outputs.zip) | 실험 결과, 평가·검증 기록, 자체 테스트 예측값 |
 | [SHA256SUMS.txt](https://github.com/ksy1022/KOSPI-Return-Prediction/releases/download/v1.0.0/SHA256SUMS.txt) | 패키지 무결성 검사 |
 
-각 ZIP 파일을 프로젝트 루트에 압축 해제하여 `data/`, `models/`, `outputs/`가 루트에 위치하도록 합니다. 자세한 내용은 [최종 실행 가이드](FINAL_RUN_GUIDE.md)를 참고합니다.
+자동 배치를 이용하지 않는 경우 각 ZIP 파일을 프로젝트 루트에 압축 해제하여 `data/`, `models/`, `outputs/`가 루트에 위치하도록 합니다. 자세한 내용은 [최종 실행 가이드](FINAL_RUN_GUIDE.md)를 참고합니다.
+
+다운로드 도구 자체의 테스트는 `py -3.12 -X utf8 -m unittest discover -s scripts -p 'test_download_release.py'`로 실행합니다(실제 네트워크 다운로드 없이 임시 ZIP 사용).
 
 ### 3) 개발 환경 설치 및 실행 (PowerShell)
 
@@ -246,6 +268,7 @@ KOSPI-Return-Prediction/
 │   ├── evaluation/        # 가설 검정·모델 비교·누수 검증
 │   └── run_pipeline.py    # 통합 파이프라인
 ├── tests/
+├── scripts/                # Release 자료 검증·배치 스크립트 및 별도 테스트
 ├── notebook/
 ├── archive/h2/
 └── data/, models/, outputs/ # Release 제공 자료 포함
